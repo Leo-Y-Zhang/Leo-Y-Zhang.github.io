@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilefish has moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://tilefishdev.github.io/TileFish/">
+<noscript><meta http-equiv="refresh" content="0; url=https://tilefishdev.github.io/TileFish/"></noscript>
+<script>
+  // Tilefish now lives at its own address. Keep the query and hash, so shared game links
+  // still open the same game, and remove the old copy that browsers kept for offline use.
+  (function () {
+    var target = "https://tilefishdev.github.io/TileFish/" + location.search + location.hash;
+    var go = function () { location.replace(target); };
+    var jobs = [];
+    try {
+      if ("serviceWorker" in navigator) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.filter(function (r) { return r.scope.indexOf("/TileFish/") !== -1; })
+            .map(function (r) { return r.unregister(); }));
+        }));
+      }
+      if (window.caches) {
+        jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf("tilefish") === 0; })
+            .map(function (k) { return caches.delete(k); }));
+        }));
+      }
+    } catch (e) {}
+    Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 1500); })]).then(go, go);
+  })();
+</script>
+</head>
+<body>
+<p>Tilefish has moved to <a href="https://tilefishdev.github.io/TileFish/">tilefishdev.github.io/TileFish</a>.</p>
+</body>
+</html>
